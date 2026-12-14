@@ -10,9 +10,13 @@ This project gives you a template app, with tasks and resource links that will h
 
 ### Running the Project
 - You're now ready to run the project!
-- Go back into package.json and look at the "scripts" object.
-- There you will see some commands that you can run to use the dev tools in this project. The two you'll need are "build" and "launch". "build" checks for TypeScript errors and compiles the JavaScript file. "launch" builds the project and starts a local server. The console shows the localhost URL: open it from VS Code with Ctrl+click, or copy it into your preferred browser.
-- To run these commands, go back to your console (in the repo folder that contains package.json) and type `npm run {your-command}`, for example `npm run build`.
+- Go back into package.json and look at the "scripts" object. These are the commands you can run to use the dev tools in this project.
+- To run one, go back to your console (in the repo folder that contains package.json) and type `npm run {your-command}`, for example `npm run dev`.
+- The project uses [Vite](https://vite.dev/guide/) to run and build the app. The commands you'll need are:
+  - `dev` (or `launch`): starts the Vite dev server at http://localhost:5173 and opens it in your browser. Leave it running while you work. When you save a file, the page updates straight away. This is the only server you need for Tasks 0 to 15.
+  - `build`: checks for TypeScript errors, then builds the app into the `dist` folder. Vite doesn't check types while `dev` is running, so run this to see every TypeScript error. VS Code also underlines them as you type.
+  - `preview`: builds the app and serves the built version, so you can check it works as it would in production.
+  - `serve`: starts the Express API server at http://localhost:3000. You only need it for the stretch task "Load tasks from an API". Run it in a second console, and keep `npm run dev` running in the first. Always open the app at http://localhost:5173, not port 3000: Vite passes any request that starts with `/api` on to Express.
 
 # Learning Tasks
 
@@ -25,7 +29,8 @@ These tasks take you through the fundamentals of React, one concept at a time. E
 - Read the **Read first** links before you start each task. The tasks assume you've read them.
 - Commit after each task, so you can look back at how your code changed.
 - Optional: open a draft pull request at the end of each stage and ask a colleague to review it.
-- There's no hot reload. After you change the code, stop the server (Ctrl+C) and run `npm run launch` again. To check for TypeScript errors only, run `npm run build`.
+- The app hot reloads. While `npm run dev` is running, saving a file updates the page and keeps your component state, so tasks you've added stay on screen. If the page looks out of step after a bigger change, such as adding or removing hooks, refresh the browser.
+- The browser doesn't show TypeScript errors. Check VS Code's Problems panel, or run `npm run build`.
 - Install [React Developer Tools](https://react.dev/learn/react-developer-tools) in your browser. It lets you inspect each component's props and state.
 
 ### General resources
@@ -51,7 +56,7 @@ Each task has a goal, links to read first, and a **Done when** checklist so you 
 
 **Steps:**
 1. Run the app and add a few tasks.
-2. In `src/app.tsx`, follow "Add Task" from the button click, through `addTask`, to where `TaskList` and `TaskListItem` show the new task.
+2. Start in `src/main.tsx`, which puts `App` on the page and loads the CSS. Then, in `src/app.tsx`, follow "Add Task" from the button click, through `addTask`, to where `TaskList` and `TaskListItem` show the new task.
 3. Open React Developer Tools and select each component to see its props and state.
 
 **Done when you can answer:**
@@ -74,7 +79,7 @@ Each task has a goal, links to read first, and a **Done when** checklist so you 
 -  The footer shows the number of tasks, passed to it as a prop.
 -  When there are no tasks, the footer says "No tasks" rather than "0 tasks".
 
-**Watch out:** `.body` in `public/css/app.css` has a fixed `height: 85vh`. You'll need to change the layout to make room for the footer.
+**Watch out:** `.body` in `src/app.css` has a fixed `height: 85vh`. You'll need to change the layout to make room for the footer.
 
 #### Task 2: Name your prop types
 **Goal:** Make component props easier to read and reuse by giving their types names.
@@ -258,7 +263,9 @@ Each task has a goal, links to read first, and a **Done when** checklist so you 
 -  New task IDs don't clash with saved tasks after a refresh.
 -  The app still starts with the sample task when nothing has been saved.
 
-**Watch out:** `localStorage` only stores strings, so use `JSON.stringify` and `JSON.parse`. Saving needs an effect because `localStorage` is outside React. Loading doesn't: do it when you set the initial state.
+**Watch out:**
+- `localStorage` only stores strings, so use `JSON.stringify` and `JSON.parse`. Saving needs an effect because `localStorage` is outside React. Loading doesn't: do it when you set the initial state.
+- `src/main.tsx` wraps the app in `<StrictMode>`. In development, StrictMode runs each effect, cleans it up, then runs it again, to show bugs from missing cleanup. If something happens twice, read [Fixing bugs found by re-running Effects in development](https://react.dev/reference/react/StrictMode#fixing-bugs-found-by-re-running-effects-in-development).
 
 #### Task 14: Write a custom hook
 **Goal:** Move the pagination logic into a hook you can reuse.
@@ -292,9 +299,14 @@ Each task has a goal, links to read first, and a **Done when** checklist so you 
 
 **Read first:** [Synchronizing with Effects](https://react.dev/learn/synchronizing-with-effects), [You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect)
 
+**Before you start:** This task needs both servers. Keep `npm run dev` running, open a second console and run `npm run serve`. Keep using the app at http://localhost:5173.
+
 **Done when:**
 -  `server.mts` has a `GET /api/tasks` endpoint that returns a JSON list of tasks.
 -  The app fetches the tasks when it loads, and shows a loading message until they arrive.
 -  An error message shows if the request fails.
 
-**Watch out:** Your effect needs a cleanup function so that a slow, out-of-date response can't overwrite newer data. "Synchronizing with Effects" shows how in its section on fetching data. This replaces the `localStorage` loading from Task 13.
+**Watch out:**
+- Your effect needs a cleanup function so that a slow, out-of-date response can't overwrite newer data. "Synchronizing with Effects" shows how in its section on fetching data. This replaces the `localStorage` loading from Task 13.
+- Fetch `/api/tasks`, not `http://localhost:3000/api/tasks`. Vite passes `/api` requests on to Express. Calling port 3000 directly from the page fails with a CORS error, because the browser treats it as a different site.
+- Express restarts itself when you save `server.mts`, but the browser doesn't refresh. Reload the page to fetch again.

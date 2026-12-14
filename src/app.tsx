@@ -1,18 +1,8 @@
-import { createRoot } from "react-dom/client";
 import { useState } from "react";
 import type { Task } from "./types/task.ts";
 import { TaskList } from "./components/taskList.tsx";
 
-export default function createReactApp(rootId: string) {
-  const domNode = document.getElementById(rootId);
-  if (!domNode) {
-    throw new Error(`No element found with id "${rootId}"`);
-  }
-  const root = createRoot(domNode);
-  root.render(<App />);
-}
-
-function App() {
+export function App() {
   let [lastTaskId, setLastTaskId] = useState(1);
   let [tasks, setTasks] = useState<Task[]>([{ id: 1, name: "Sample Task" }]);
 

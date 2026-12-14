@@ -1,15 +1,10 @@
-import express, { type Express, type Request, type Response } from "express";
+import express, { type Express } from "express";
 
+// API server for the "Load tasks from an API" stretch task.
+// The app itself is served by Vite (npm run dev), which forwards requests to /api/... here.
 const app: Express = express();
 const port = 3000;
 
-app.get("/", (req: Request, res: Response) => {
-  res.sendFile("index.html", { root: "public" });
-});
-
-app.use('/js', express.static("dist"));
-app.use('/styles', express.static("public/css"));
-
 app.listen(port, () => {
-  console.log(`Server is running on http://localhost:${port}`);
+  console.log(`API server is running on http://localhost:${port}`);
 });
